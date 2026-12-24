@@ -1,0 +1,63 @@
+name: Build Susan APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Download and unzip source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download source -R "$GITHUB_REPOSITORY" -p '*.zip'
+          unzip -q *.zip
+      - name: Build APK
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          cd "$(dirname "$(find . -name gradlew | head -1)")"
+          chmod +x gradlew
+          ./gradlew assembleUniversalGmsRelease --no-configuration-cache -x lint
+          mkdir "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/universalGms/release/*.apk "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SusanMusic-APK
+          path: out/*.apkname: Build Susan APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Download and unzip source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download source -R "$GITHUB_REPOSITORY" -p '*.zip'
+          unzip -q *.zip
+      - name: Build APK
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          cd "$(dirname "$(find . -name gradlew | head -1)")"
+          chmod +x gradlew
+          ./gradlew assembleUniversalGmsRelease --no-configuration-cache -x lint
+          mkdir "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/universalGms/release/*.apk "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SusanMusic-APK
+          path: out/*.apk
